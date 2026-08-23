@@ -1,0 +1,11 @@
+[
+  { "tempo": 0, "posA": 0, "posB": 0 },
+  { "tempo": 2, "posA": 10, "posB": 8 },
+  { "tempo": 4, "posA": 22, "posB": 19 },
+  { "tempo": 6, "posA": 35, "posB": 33 },
+  { "tempo": 8, "posA": 48, "posB": 47 },
+  { "tempo": 10, "posA": 60, "posB": 61 },
+  { "tempo": 12, "posA": 75, "posB": 73 },
+  { "tempo": 14, "posA": 88, "posB": 85 },
+  { "tempo": 16, "posA": 100, "posB": 96 }
+]

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Simulador F1 - Telemetria</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #1e1e24; color: #fff; text-align: center; margin: 0; padding: 20px; }
+    canvas { background: #2b2b36; border: 3px solid #444; border-radius: 8px; margin-top: 10px; }
+    .controls { margin-top: 15px; }
+    button { padding: 10px 20px; font-size: 16px; background: #e10600; color: #fff; border: none; border-radius: 5px; cursor: pointer; }
+    button:hover { background: #b30500; }
+    .info { font-size: 18px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+
+  <h1>🏁 Simulador F1 - Controle por Dados</h1>
+  <div class="info" id="telemetria">Tempo: 0.0s | Piloto A: 0% | Piloto B: 0%</div>
+  
+  <canvas id="track" width="800" height="400"></canvas>
+  
+  <div class="controls">
+    <button onclick="iniciarSimulacao()">▶ Iniciar Corrida</button>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('track');
+    const ctx = canvas.getContext('2d');
+    let dadosTelemetria = [];
+    let animacaoId = null;
+
+    fetch('dados.json')
+      .then(res => res.json())
+      .then(data => { dadosTelemetria = data; desenharCena(0); });
+
+    function desenharPista() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.beginPath();
+      ctx.ellipse(400, 200, 320, 140, 0, 0, 2 * Math.PI);
+      ctx.strokeStyle = '#555';
+      ctx.lineWidth = 30;
+      ctx.stroke();
+      
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(395, 50, 10, 30);
+    }
+
+    function obterCoordenada(porcentagem) {
+      const angulo = (porcentagem / 100) * (2 * Math.PI) - (Math.PI / 2);
+      return {
+        x: 400 + 320 * Math.cos(angulo),
+        y: 200 + 140 * Math.sin(angulo)
+      };
+    }
+
+    function desenharCena(index) {
+      desenharPista();
+      if (!dadosTelemetria.length) return;
+
+      const ponto = dadosTelemetria[index];
+
+      // Piloto A (Vermelho)
+      const posA = obterCoordenada(ponto.posA);
+      ctx.beginPath();
+      ctx.arc(posA.x, posA.y, 12, 0, 2 * Math.PI);
+      ctx.fillStyle = '#ff1801';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#fff';
+      ctx.stroke();
+
+      // Piloto B (Verde)
+      const posB = obterCoordenada(ponto.posB);
+      ctx.beginPath();
+      ctx.arc(posB.x, posB.y, 12, 0, 2 * Math.PI);
+      ctx.fillStyle = '#00e676';
+      ctx.fill();
+      ctx.stroke();
+
+      document.getElementById('telemetria').innerText = 
+        `Tempo: ${ponto.tempo}.0s | Piloto A (Vermelho): ${ponto.posA}% | Piloto B (Verde): ${ponto.posB}%`;
+    }
+
+    function iniciarSimulacao() {
+      let index = 0;
+      if (animacaoId) clearInterval(animacaoId);
+
+      animacaoId = setInterval(() => {
+        desenharCena(index);
+        index++;
+        if (index >= dadosTelemetria.length) {
+          clearInterval(animacaoId);
+        }
+      }, 1000);
+    }
+  </script>
+</body>
+</html>
